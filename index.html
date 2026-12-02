@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Andreas Adventskalender</title>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12372f;--ink:#f6f3ec;--card:#1c4a40;--gold:#f0b429;--red:#c2334a;--text:#12372f;--paper:#fbf7ee;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d2a24;--card:#163d34}}
+:root[data-theme="dark"]{--bg:#0d2a24;--card:#163d34}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito",system-ui,sans-serif;min-height:100vh}
+header{text-align:center;padding:36px 16px 12px}
+h1{font-family:"Bowlby One","Arial Black",sans-serif;font-weight:400;margin:0;line-height:1.02;font-size:clamp(2.6rem,11vw,6.5rem);color:var(--gold);text-shadow:0 5px 0 var(--red);letter-spacing:.01em}
+.sub{margin:22px auto 0;font-size:1.1rem;max-width:34ch;line-height:1.5}
+.status{margin:10px 0 0;font-weight:800;color:#fff}
+main{max-width:980px;margin:0 auto;padding:20px 14px 60px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(6,1fr);gap:14px}}
+.door{aspect-ratio:1;border:0;border-radius:10px;cursor:pointer;font-family:"Bowlby One",sans-serif;font-size:clamp(1.4rem,5vw,2.2rem);color:#fff;background:var(--c);position:relative;box-shadow:inset 0 0 0 3px rgba(255,255,255,.22),0 4px 0 rgba(0,0,0,.28);transition:transform .15s}
+.door:nth-child(4n+1){--c:#c2334a}.door:nth-child(4n+2){--c:#2c6e5d}.door:nth-child(4n+3){--c:#d79a12}.door:nth-child(4n+4){--c:#8a2f55}
+.door:hover:not(.locked){transform:rotate(-2deg) translateY(-2px)}
+.door:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.door.locked{filter:saturate(.35) brightness(.7);cursor:not-allowed}
+.door.locked::after{content:"🔒";position:absolute;right:6px;bottom:4px;font-size:.9rem}
+.door.opened{background:var(--card);box-shadow:inset 0 0 0 3px var(--gold);color:var(--gold)}
+.door.opened::after{content:"★";position:absolute;right:7px;bottom:3px;font-size:1rem}
+.door.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+dialog{border:0;border-radius:14px;padding:0;max-width:min(92vw,440px);width:100%;background:var(--paper);color:var(--text)}
+dialog::backdrop{background:rgba(5,20,16,.75)}
+dialog[open]{animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.6) rotate(-4deg);opacity:0}}
+.in{padding:30px 26px 24px;text-align:center}
+.num{font-family:"Bowlby One",sans-serif;font-size:3.6rem;color:var(--red);line-height:1}
+.joke{font-size:1.3rem;line-height:1.5;font-weight:700;margin:14px 0 22px}
+.close{font-family:inherit;font-weight:800;font-size:1rem;background:var(--text);color:#fff;border:0;border-radius:999px;padding:11px 26px;cursor:pointer}
+.close:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.joke{white-space:pre-line}
+.sol{font-family:inherit;font-weight:800;font-size:1rem;background:var(--gold);color:var(--text);border:0;border-radius:999px;padding:11px 22px;cursor:pointer;margin-right:8px}
+.sol[hidden]{display:none}
+.sol:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+.sg{display:grid;grid-template-columns:repeat(4,56px);justify-content:center;margin:0 auto 20px;border:3px solid var(--text);width:max-content}
+.sg[hidden]{display:none}
+.sc{width:56px;height:56px;text-align:center;font:800 1.5rem "Nunito",sans-serif;border:1px solid #b9b2a0;background:#fff;color:var(--text);border-radius:0;padding:0}
+.sc.g{background:#ece5d3}
+.sc.br{border-right:3px solid var(--text)}
+.sc.bb{border-bottom:3px solid var(--text)}
+.sc.bad{background:#f3c1c9;color:#7a1425}
+.sc:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.msg{min-height:1.5em;text-align:center;margin-top:18px;font-weight:700;color:var(--gold)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>Andreas<br>Adventskalender</h1>
+<p class="sub">Jeden Tag ein Türchen. Mit lieben Grüßen und einem Schmunzeln.</p>
+<p class="status" id="status"></p>
+</header>
+<main>
+<div class="grid" id="grid"></div>
+<p class="msg" id="msg" role="status"></p>
+</main>
+<dialog id="dlg" aria-labelledby="dnum">
+<div class="in"><div class="num" id="dnum"></div><p class="joke" id="djoke"></p><div class="sg" id="sg" hidden></div><button class="sol" id="sol" hidden>Lösung zeigen</button><button class="close" id="close">Zu!</button></div>
+</dialog>
+<script>
+var JOKES=[
+"Andrea im Supermarkt: Sie entdeckt Angebote, bevor sie überhaupt im Prospekt stehen.",
+"Heute im Wetterbericht: Schwiegermutter-Sonnenschein, vereinzelt Nachfragen, ob man auch genug isst.",
+"Andreas Gänsebraten ist so gut, dass der Rest vom Menü nur Begleitprogramm ist.",
+"Eine Schwiegermutter ist wie ein Navi: Sie sagt, wo es langgeht, und packt für die Rückfahrt gleich Proviant ein.",
+"Andrea kauft nicht im Angebot ein. Die Angebote warten schon auf Andrea.",
+"Der Nikolaus füllt Stiefel, Andrea füllt Teller. Beides endet mit „viel zu viel“ und beides mit Dank.",
+"Rechenaufgabe: Eine Gans plus Andrea ergibt Gäste, die sich bis Neujahr nicht mehr bewegen müssen.",
+"„Du siehst müde aus“ heißt auf Schwiegermutter-Deutsch: „Setz dich, ich hol dir was.“",
+"Andrea findet Schnäppchen, von denen selbst das Schnäppchen noch nichts wusste.",
+"Im Kühlschrank bei Andrea ist immer genug da, falls spontan die ganze Straße vorbeikommt.",
+"Auf Andreas Wunschzettel steht: Hauptsache, alle satt. Auf ihrer Einkaufsliste: sieben Dosen Rotkohl, weil Aktion.",
+"Mathe-Rätsel: Andrea findet Gänsebrust im Angebot. Ein Kilo kostet 12 €, heute gibt es 25 % Rabatt. Wie viel zahlt sie für 3 kg?||27 €. Ein Kilo kostet nur noch 9 €, und nachgerechnet hat sie natürlich auch.",
+"Andrea am Telefon: „Ich wollte nur kurz fragen, ob ihr genug esst.“ Dauer: 40 Minuten. Thema: die Angebote der Woche.",
+"Die perfekte Gans hat knusprige Haut, saftiges Fleisch und eine Köchin, die sagt: „Ach, war nichts Besonderes.“",
+"Mini-Sudoku: Trage in jedes leere Feld eine Zahl von 1 bis 4 ein. In jeder Zeile, jeder Spalte und jedem 2×2-Block darf jede Zahl nur einmal vorkommen.||@sudoku",
+"Beim Monopoly würde Andrea die Schlossallee natürlich nur im Angebot kaufen.",
+"Mathe-Rätsel: Die Gans wiegt 4 kg und braucht 50 Minuten pro Kilo im Ofen. Um 18:00 Uhr soll gegessen werden. Wann muss sie spätestens rein?||Um 14:40 Uhr. 4 · 50 = 200 Minuten, das sind 3 Stunden und 20 Minuten.",
+"Ein Schlückchen Eierlikör ist bei Andrea nie nur ein Schlückchen. Aber ein gutes.",
+"Wer von Andrea nach Hause fährt, hat immer mehr im Gepäck, als er mitgebracht hat. Das ist ein Naturgesetz.",
+"Mathe-Rätsel: Andrea backt 3 Bleche mit je 24 Plätzchen. Beim „Probieren“ verschwindet ein Sechstel. Wie viele bleiben übrig?||60 Plätzchen. Es waren 72, und 12 wurden „probiert“.",
+"Beim Plätzchenbacken kommt die Hälfte aufs Blech, die andere in den Mund. Andrea nennt das „Probieren“.",
+"Laut einer (ausgedachten) Studie sind Schwiegermütter zu 100 Prozent dafür, dass man mehr isst. Andrea führt die Tabelle an.",
+"Morgen ist Heiligabend. Die Gans ist bereit, der Rotkohl im Angebot gesichert. Was soll da noch schiefgehen?",
+"Frohe Weihnachten, Andrea! Danke für die Gans, die Schnäppchen und dass du dich immer so gut kümmerst."
+];
+var KEY="andreas-advent-2026-v2";
+var opened={};
+try{opened=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){opened={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(opened))}catch(e){}}
+function unlocked(){
+  if(location.hash==="#test")return 24;
+  var n=new Date(),y=n.getFullYear(),m=n.getMonth(),d=n.getDate();
+  if(y<2026||(y===2026&&m<11))return 0;
+  if(y===2026&&m===11)return Math.min(d,24);
+  return 24;
+}
+var grid=document.getElementById("grid"),msg=document.getElementById("msg"),dlg=document.getElementById("dlg");
+function render(){
+  var u=unlocked();grid.innerHTML="";
+  for(var i=1;i<=24;i++){
+    (function(i){
+      var b=document.createElement("button");
+      b.className="door"+(i>u?" locked":"")+(opened[i]?" opened":"");
+      b.textContent=i;
+      b.setAttribute("aria-label","Türchen "+i+(i>u?", noch gesperrt":""));
+      b.onclick=function(){
+        if(i>unlocked()){
+          msg.textContent="Türchen "+i+" ist noch zu. Geduld, das Warten gehört dazu!";
+          b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");return;
+        }
+        msg.textContent="";
+        document.getElementById("dnum").textContent=i;
+        var parts=JOKES[i-1].split("||"),dj=document.getElementById("djoke"),sb=document.getElementById("sol");
+        dj.textContent=parts[0];
+        var sg=document.getElementById("sg");sg.hidden=true;sg.textContent="";
+        if(parts[1]==="@sudoku"){
+          var P="1..4.41.2..3.32.",S="1234341221434321",cells=[];
+          sg.hidden=false;
+          for(var k=0;k<16;k++){
+            var c=document.createElement("input");c.className="sc";c.maxLength=1;c.inputMode="numeric";
+            c.setAttribute("aria-label","Zeile "+(Math.floor(k/4)+1)+", Spalte "+(k%4+1));
+            if(P[k]!=="."){c.value=P[k];c.readOnly=true;c.classList.add("g")}
+            if(k%4===1)c.classList.add("br");
+            if(Math.floor(k/4)===1)c.classList.add("bb");
+            c.oninput=function(){this.value=this.value.replace(/[^1-4]/g,"");this.classList.remove("bad")};
+            sg.appendChild(c);cells.push(c);
+          }
+          sb.hidden=false;sb.textContent="Prüfen";
+          sb.onclick=function(){
+            var ok=true;
+            cells.forEach(function(c,k){var wrong=c.value!==S[k];c.classList.toggle("bad",c.value!==""&&wrong);if(wrong)ok=false});
+            dj.textContent=parts[0]+(ok?"\n\nGeschafft! Andrea wäre stolz.":"\n\nNoch nicht ganz. Rote Felder stimmen nicht, leere fehlen noch.");
+          };
+        }else if(parts[1]){sb.hidden=false;sb.textContent="Lösung zeigen";sb.onclick=function(){dj.textContent=parts[0]+"\n\nLösung: "+parts[1];sb.hidden=true}}else{sb.hidden=true}
+        opened[i]=1;save();dlg.showModal();b.classList.add("opened");
+      };
+      grid.appendChild(b);
+    })(i);
+  }
+  var s=document.getElementById("status");
+  s.textContent=u===0?"Es geht am 1. Dezember los!":u>=24?"Alle Türchen sind offen. Frohe Weihnachten!":"Heute geöffnet: Türchen 1 bis "+u;
+}
+document.getElementById("close").onclick=function(){dlg.close()};
+dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.close()});
+window.addEventListener("hashchange",render);
+render();
+</script>
+</body>
+</html>
